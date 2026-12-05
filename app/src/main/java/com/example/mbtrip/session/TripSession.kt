@@ -151,6 +151,15 @@ object TripSession {
             .documents.firstOrNull()?.id
     }.getOrNull()
 
+    /** 목록에 코드가 없으면 현재 여행에 저장된 코드를 다시 불러온다. */
+    suspend fun loadInviteCode(roomId: String) {
+        if (tripId != roomId || inviteCode != null) return
+        val room = FirebaseFirestore.getInstance().collection("trips").document(roomId).get().await()
+        if (tripId == roomId && room.getBoolean("deleted") != true) {
+            inviteCode = room.getString("inviteCode")
+        }
+    }
+
     /** 내 여행 목록에서 고른 여행을 '지금 여행'으로 연다 */
     fun open(trip: MyTrip) {
         tripId = trip.tripId

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import android.widget.Toast
@@ -31,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -88,7 +88,6 @@ fun MemberAvatar(member: Member, size: Dp = 44.dp, modifier: Modifier = Modifier
             Box(
                 Modifier
                     .align(Alignment.BottomEnd)
-                    .offset(x = badge * 0.15f, y = badge * 0.1f)
                     .size(badge)
                     .background(com.example.mbtrip.ui.theme.Aqua700, CircleShape)
                     .border((badge / 10f).coerceAtLeast(1.5.dp), Color.White, CircleShape),
@@ -161,7 +160,7 @@ fun MemberRow(
                     m, size = avatarSize,
                     modifier = Modifier
                         .enterPop(i + 1)
-                        .bouncyClick(CircleShape) { viewing = m },
+                        .bouncyClick(RectangleShape) { viewing = m },
                 )
             }
         }

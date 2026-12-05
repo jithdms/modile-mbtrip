@@ -204,13 +204,19 @@ class DiagnosisView @JvmOverloads constructor(
         findViewById<TextView>(R.id.resultLabel).text = "${type.title}\n(${type.label})"
         // 숫자가 0 에서 올라간다
         val percentView = findViewById<TextView>(R.id.resultPercent)
-        ValueAnimator.ofInt(0, result.jPercent).apply {
+        val isPDominant = result.pPercent > result.jPercent
+        val displayedPercent = if (isPDominant) result.pPercent else result.jPercent
+        ValueAnimator.ofInt(0, displayedPercent).apply {
             duration = 1100
             startDelay = 350
             interpolator = DecelerateInterpolator()
             addUpdateListener {
-                val j = it.animatedValue as Int
-                percentView.text = "J ${j}%  ·  P ${100 - j}%"
+                val percent = it.animatedValue as Int
+                percentView.text = if (isPDominant) {
+                    "P ${percent}%"
+                } else {
+                    "J ${percent}%  ·  P ${100 - percent}%"
+                }
             }
             start()
         }

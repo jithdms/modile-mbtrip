@@ -1,5 +1,11 @@
 package com.example.mbtrip.timeline.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
+import com.example.mbtrip.session.TripSession
 import com.example.mbtrip.ui.design.MBIcon
 import com.example.mbtrip.R
 import com.example.mbtrip.ui.design.bouncyClick
@@ -65,6 +71,7 @@ import com.example.mbtrip.timeline.data.MemberRepository
 import com.example.mbtrip.timeline.data.normalizeQuery
 import com.example.mbtrip.timeline.fake.FakeBlocks
 import com.example.mbtrip.timeline.model.Member
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -95,6 +102,21 @@ internal fun InviteDialog(
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val isCurrentRoom = TripSession.tripId == tripId
+    val code = TripSession.inviteCode.takeIf { isCurrentRoom }
+    var codeStatus by remember(tripId) { mutableStateOf("초대코드를 불러오는 중…") }
+    LaunchedEffect(tripId, isCurrentRoom) {
+        if (!isCurrentRoom || code != null) return@LaunchedEffect
+        try {
+            TripSession.loadInviteCode(tripId)
+            codeStatus = "저장된 초대코드가 없어요."
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            codeStatus = "초대코드를 불러오지 못했어요. 다시 열어 주세요."
+        }
+    }
     val joinedIds = remember(currentMembers) { currentMembers.map { it.userId }.toSet() }
 
     // 친구 목록을 (아직 안 읽었으면) 읽어 온 뒤, 친구 중에서만 거른다
@@ -125,6 +147,28 @@ internal fun InviteDialog(
                 .background(Color.White)
                 .padding(vertical = 16.dp),
         ) {
+            if (isCurrentRoom) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        code?.let { "초대코드  $it" } ?: codeStatus,
+                        color = Ink,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                    )
+                    if (code != null) {
+                        TextButton(onClick = {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("MBTrip 초대코드", code))
+                        }) { Text("복사") }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
             // 검색창
             OutlinedTextField(
                 value = query,
